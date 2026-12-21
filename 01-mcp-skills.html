@@ -1,62 +1,56 @@
 <!doctype html>
-<html lang="ko"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MCP와 Agent Skills의 이해 · LifeStep</title>
-<meta name="description" content="AI가 외부 도구에 연결되는 방식과 Agent Skills의 구성을 알아보고 프롬프트와의 차이를 비교합니다."><meta name="theme-color" content="#ffffff">
-<link rel="icon" href="mark.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css">
-<script src="app.js" defer></script></head>
-<body class="reader" id="top"><a class="skip" href="#main">본문 바로가기</a><svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true" width="0" height="0"><symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.5 16.5 4.5 4.5"/></symbol><symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 21V4a1.5 1.5 0 0 1 1.5-1.5h9A1.5 1.5 0 0 1 18 4v17l-6-4.3Z"/></symbol><symbol id="i-diag" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.1"/><rect x="14" y="3" width="7" height="7" rx="1.1"/><rect x="3" y="14" width="7" height="7" rx="1.1"/><rect x="14" y="14" width="7" height="7" rx="1.1"/></symbol><symbol id="i-left" viewBox="0 0 24 24"><path d="M21 12H3m7-7-7 7 7 7"/></symbol><symbol id="i-right" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="M12 21V3m-7 7 7-7 7 7"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol><symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V3h12v6m0 9h2a2 2 0 0 0 2-2v-5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h2m0-4h12v7H6zm12-2h1"/></symbol></svg>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MCP와 Agent Skills의 이해</title>
+<style>
+*{box-sizing:border-box}html{scroll-padding-top:16px}body{margin:auto;max-width:900px;padding:42px 32px;color:#202f3d;font:16px/1.75 "Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+header{border-top:4px solid #22425f;padding-top:15px}small,footer{font-size:13px;color:#536980}small{letter-spacing:1.4px;font-weight:bold}h1,h3,strong{color:#22425f}h1{font-size:clamp(26px,5vw,36px);margin:9px 0;line-height:1.35}p{margin:8px 0 14px}header p{font-size:18px}h2{font-size:20px;line-height:1.4;background:#2d4f73;color:white;border-radius:4px;padding:10px 14px;margin:32px 0 14px}h3{font-size:17px;border-left:4px solid #7fa3c4;padding-left:10px;margin:20px 0 8px}
+nav,aside{background:#eff5fa;border-radius:5px;padding:14px 20px;margin:18px 0}nav ol{columns:2;margin:4px 0;padding-left:22px}li{break-inside:avoid;margin:4px 0}a{color:#215982;text-underline-offset:3px}nav a{text-decoration:none}a:hover{text-decoration:underline}sup{margin-left:5px;font-size:12px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:12px 0 18px;line-height:1.6}th,td{border:1px solid #c6d3df;text-align:left;vertical-align:top;padding:9px 12px}th{background:#e7eef5;color:#22425f}tr:nth-child(even) td{background:#f7f9fb}td:first-child{color:#274968;font-weight:bold;width:22%}pre{padding:16px;background:#f2f6fa;white-space:pre-wrap;font:14px/1.7 monospace;border-left:3px solid #7fa3c4;word-break:normal}ol{padding-left:24px}footer{border-top:1px solid #ccd6df;padding-top:10px;margin-top:28px;text-align:right}
+@media(max-width:620px){body{padding:22px 15px}nav ol{columns:1}td,th{padding:7px;font-size:14px}h2{font-size:18px}header p{font-size:16px}}
+@page{size:A4;margin:17mm}@media print{body{padding:0;font-size:10.5pt}table{font-size:9.5pt}h2{background:white;color:#22425f;border-bottom:2px solid;padding-left:0}h2,h3{break-after:avoid}tr,aside,pre{break-inside:avoid}footer{display:none}}
+</style><link rel="stylesheet" href="style.css?v=0c50705ee4"></head><body>
+<div id="ls-menu" role="navigation" aria-label="회차 및 자료 선택"><span class="ls-session">1회차</span><div class="ls-reports"><a href="01-irb.html" title="기관생명윤리위원회(IRB)의 이해">IRB</a><a href="01-mcp-skills.html" title="MCP와 Agent Skills의 이해" aria-current="page">MCP · Agent Skills</a></div></div>
 
-<header class="site-head"><div class="bar bounds"><a href="index.html" class="brand" aria-label="LifeStep 자료실 홈"><img src="mark.svg" alt="" width="32" height="32">LifeStep</a><a class="back" href="index.html"><svg aria-hidden="true" class="i" viewBox="0 0 24 24"><use href="#i-left"/></svg>자료실</a>
-      <div class="actions"><button class="save" data-id="01-mcp-skills.html" aria-pressed="false" title="북마크" aria-label="MCP와 Agent Skills의 이해 북마크"><svg aria-hidden="true" class="i" viewBox="0 0 24 24"><use href="#i-bookmark"/></svg></button><button class="print" aria-label="인쇄" title="인쇄"><svg aria-hidden="true" class="i" viewBox="0 0 24 24"><use href="#i-print"/></svg></button></div></div><div class="progress"></div></header>
-    <main class="reader-wrap bounds teal" id="main">
-      <aside class="rail"><div class="contents" id="toc"><strong>목차</strong><a href="#mcp" title="1. MCP의 개념과 작동 방식"><span>01</span>MCP의 개념과 작동 방식</a><a href="#skills" title="2. Agent Skills의 구성과 작동 방식"><span>02</span>Agent Skills의 구성과 작동 방식</a><a href="#compare" title="3. 프롬프트, MCP, Skills 비교"><span>03</span>프롬프트, MCP, Skills 비교</a><a href="#refs" title="4. 참고 문헌"><span>04</span>참고 문헌</a></div></aside>
-      <div class="paper">
-        <div class="meta"><b>1회차</b><span>AI 활용</span></div>
-        <h1>MCP와 Agent Skills의 이해</h1>
-        <details class="mobile-toc"><summary>목차 보기 <svg aria-hidden="true" class="i" viewBox="0 0 24 24"><use href="#i-down"/></svg></summary><div class="contents"><a href="#mcp" title="1. MCP의 개념과 작동 방식"><span>01</span>MCP의 개념과 작동 방식</a><a href="#skills" title="2. Agent Skills의 구성과 작동 방식"><span>02</span>Agent Skills의 구성과 작동 방식</a><a href="#compare" title="3. 프롬프트, MCP, Skills 비교"><span>03</span>프롬프트, MCP, Skills 비교</a><a href="#refs" title="4. 참고 문헌"><span>04</span>참고 문헌</a></div></details>
-        <article class="prose">
-
-
-<p><strong>MCP</strong>는 AI 애플리케이션과 외부 시스템이 정보를 주고받는 방식을 표준화한다. <strong>Agent Skills</strong>는 특정 작업에 필요한 지식과 절차를 묶어 반복해서 사용할 수 있게 한다.</p>
-
-<h2 id="mcp"><span>01</span>MCP의 개념과 작동 방식</h2>
+<header id="top"><small>AI 활용 기초　/　기술 조사 보고서</small>
+<h1>MCP와 Agent Skills의 이해</h1>
+<p><strong>MCP</strong>는 AI 애플리케이션과 외부 시스템이 정보를 주고받는 방식을 표준화한다. <strong>Agent Skills</strong>는 특정 작업에 필요한 지식과 절차를 묶어 반복해서 사용할 수 있게 한다.</p></header>
+<nav aria-label="목차"><strong>목차</strong><ol>
+<li><a href="#mcp">MCP의 개념과 작동 방식</a></li>
+<li><a href="#skills">Agent Skills의 구성과 작동 방식</a></li>
+<li><a href="#compare">프롬프트, MCP, Skills 비교</a></li>
+<li><a href="#refs">참고 문헌</a></li></ol></nav>
+<h2 id="mcp">1. MCP의 개념과 작동 방식</h2>
 <p><strong>MCP(Model Context Protocol)</strong>는 AI 애플리케이션과 외부 시스템을 연결하는 공개 표준이다. 프로토콜은 서로 다른 프로그램이 어떤 형식으로 요청과 응답을 주고받을지 정한 공통 규칙이다.<sup><a href="#r1">[1]</a></sup></p>
 <h3>1.1 연결 구조</h3>
-<div aria-label="표 1 · 1.1 연결 구조" class="table cols-2" role="region" tabindex="0"><table><thead><tr><th scope="col">구성 요소</th><th scope="col">역할</th></tr></thead><tbody>
-<tr><td>호스트<br/>Host</td><td>사용자가 이용하는 AI 애플리케이션이다. 서버별 연결과 접근 권한을 관리한다.</td></tr>
-<tr><td>클라이언트<br/>Client</td><td>호스트 안에서 특정 서버와 통신하며, 서버가 제공하는 기능을 확인하고 요청과 응답을 전달한다.</td></tr>
-<tr><td>서버<br/>Server</td><td>외부 시스템의 자료나 기능을 제공하고 클라이언트의 요청에 응답한다.</td></tr></tbody></table></div>
+<table><thead><tr><th>구성 요소</th><th>역할</th></tr></thead><tbody>
+<tr><td>호스트<br>Host</td><td>사용자가 이용하는 AI 애플리케이션이다. 서버별 연결과 접근 권한을 관리한다.</td></tr>
+<tr><td>클라이언트<br>Client</td><td>호스트 안에서 특정 서버와 통신하며, 서버가 제공하는 기능을 확인하고 요청과 응답을 전달한다.</td></tr>
+<tr><td>서버<br>Server</td><td>외부 시스템의 자료나 기능을 제공하고 클라이언트의 요청에 응답한다.</td></tr></tbody></table>
 <h3>1.2 서버가 제공하는 기능</h3>
 <p>클라이언트는 서버가 지원하는 기능을 확인한 뒤 필요한 작업을 요청한다. 실행할 수 있는 작업을 <strong>도구(Tools)</strong>, 읽을 수 있는 자료를 <strong>리소스(Resources)</strong>, 재사용할 수 있는 요청 양식을 <strong>프롬프트(Prompts)</strong>라고 한다.<sup><a href="#r2">[2]</a></sup></p>
 <aside><strong>접근 권한</strong>　실제로 이용할 수 있는 자료와 기능은 서버의 설정 및 사용자에게 부여된 권한에 따라 달라진다.</aside>
-<h2 id="skills"><span>02</span>Agent Skills의 구성과 작동 방식</h2>
+<h2 id="skills">2. Agent Skills의 구성과 작동 방식</h2>
 <p><strong>Agent Skills</strong>는 AI 에이전트가 특정 작업에 필요한 지침과 자료를 필요할 때 불러올 수 있도록 폴더 단위로 묶는 공개 형식이다. 같은 작업을 반복할 때 일관된 절차와 기준을 적용하는 데 도움이 된다.<sup><a href="#r3">[3]</a></sup></p>
 <h3>2.1 필수 파일과 선택 자료</h3>
 <p>각 스킬에는 이름과 설명, 실행 지침을 담은 <strong>SKILL.md</strong> 파일이 필요하다. 나머지 자료는 작업에 따라 선택적으로 포함한다.<sup><a href="#r4">[4]</a></sup></p>
-<div aria-label="표 2 · 2.1 필수 파일과 선택 자료" class="table cols-2" role="region" tabindex="0"><table><thead><tr><th scope="col">구성</th><th scope="col">용도</th></tr></thead><tbody>
+<table><thead><tr><th>구성</th><th>용도</th></tr></thead><tbody>
 <tr><td>SKILL.md</td><td>스킬을 언제 사용하고 어떤 순서로 작업할지 정의한다.</td></tr>
 <tr><td>references/</td><td>작업 중 참고할 전문 지식과 기준을 담는다.</td></tr>
 <tr><td>assets/</td><td>결과물을 만드는 데 필요한 양식과 리소스를 보관한다.</td></tr>
-<tr><td>scripts/</td><td>반복 작업을 처리하는 실행 코드를 보관한다.</td></tr></tbody></table></div>
+<tr><td>scripts/</td><td>반복 작업을 처리하는 실행 코드를 보관한다.</td></tr></tbody></table>
 <h3>2.2 필요한 지침을 불러오는 과정</h3>
 <p>AI 에이전트가 필요한 정보를 단계별로 불러오는 방식을 <strong>점진적 공개(Progressive Disclosure)</strong>라고 한다.<sup><a href="#r3">[3]</a></sup></p>
 <ol><li><strong>탐색</strong>　사용 가능한 스킬의 이름과 설명을 확인한다.</li><li><strong>활성화</strong>　요청에 적합한 스킬을 선택하고 상세 지침을 읽는다.</li><li><strong>실행</strong>　지침에 따라 작업하면서 필요한 자료와 코드를 불러온다.</li></ol>
-<h2 id="compare"><span>03</span>프롬프트, MCP, Skills 비교</h2>
-<div aria-label="표 3 · 03 프롬프트, MCP, Skills 비교" class="table cols-3" role="region" tabindex="0"><table><thead><tr><th scope="col">구분</th><th scope="col">주요 역할</th><th scope="col">핵심 질문</th></tr></thead><tbody>
+<h2 id="compare">3. 프롬프트, MCP, Skills 비교</h2>
+<table><thead><tr><th>구분</th><th>주요 역할</th><th>핵심 질문</th></tr></thead><tbody>
 <tr><td>프롬프트</td><td>작업의 목표와 조건을 전달한다.</td><td>무엇을 요청하는가?</td></tr>
 <tr><td>MCP</td><td>외부 시스템과 통신하는 규칙을 정한다.</td><td>자료와 도구에 어떻게 연결하는가?</td></tr>
-<tr><td>Agent Skills</td><td>업무 지식과 절차를 재사용할 수 있게 한다.</td><td>어떤 기준과 순서로 작업하는가?</td></tr></tbody></table></div>
+<tr><td>Agent Skills</td><td>업무 지식과 절차를 재사용할 수 있게 한다.</td><td>어떤 기준과 순서로 작업하는가?</td></tr></tbody></table>
 <p>MCP와 Skills는 각각 독립적으로 사용할 수 있다. 함께 사용할 때는 스킬에 정의된 절차에 따라 AI가 MCP로 연결된 도구와 자료를 활용한다. 스킬에 작업 지침을 추가해도 외부 시스템의 접근 권한은 달라지지 않는다.</p>
-<h2 id="refs"><span>04</span>참고 문헌</h2>
-<ol><li id="r1">Model Context Protocol. <a href="https://modelcontextprotocol.io/docs/getting-started/intro" rel="noopener noreferrer" target="_blank">What is the Model Context Protocol?</a></li>
-<li id="r2">Model Context Protocol. <a href="https://modelcontextprotocol.io/docs/learn/architecture" rel="noopener noreferrer" target="_blank">Architecture overview</a></li>
-<li id="r3">Agent Skills. <a href="https://agentskills.io/home" rel="noopener noreferrer" target="_blank">Agent Skills Overview</a></li>
-<li id="r4">Agent Skills. <a href="https://agentskills.io/specification" rel="noopener noreferrer" target="_blank">Specification</a></li></ol>
-
-</article>
-        <nav class="continue"><a href="index.html"><svg aria-hidden="true" class="i" viewBox="0 0 24 24"><use href="#i-left"/></svg>자료실</a><a href="01-irb.html">기관생명윤리위원회(IRB)의 이해 <svg aria-hidden="true" class="i" viewBox="0 0 24 24"><use href="#i-right"/></svg></a></nav>
-      </div>
-    </main>
-<footer class="foot bounds"><span>LifeStep <b>·</b> Internship</span><a href="#top">맨 위로 <svg aria-hidden="true" class="i" viewBox="0 0 24 24"><use href="#i-up"/></svg></a></footer>
+<h2 id="refs">4. 참고 문헌</h2>
+<ol><li id="r1">Model Context Protocol. <a href="https://modelcontextprotocol.io/docs/getting-started/intro">What is the Model Context Protocol?</a></li>
+<li id="r2">Model Context Protocol. <a href="https://modelcontextprotocol.io/docs/learn/architecture">Architecture overview</a></li>
+<li id="r3">Agent Skills. <a href="https://agentskills.io/home">Agent Skills Overview</a></li>
+<li id="r4">Agent Skills. <a href="https://agentskills.io/specification">Specification</a></li></ol>
+<footer>참고 문헌 원문을 열 때는 인터넷 연결이 필요합니다.　<a href="#top">처음으로 ↑</a></footer>
 </body></html>
